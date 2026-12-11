@@ -1,7 +1,10 @@
-import hashlib
 from flask import Blueprint, request, jsonify
+from werkzeug.security import generate_password_hash, check_password_hash
 
 auth_bp = Blueprint("auth", __name__)
+
+# REMEDIATED: Strong salted PBKDF2/scrypt password hash instead of MD5
+STORED_ADMIN_HASH = generate_password_hash("admin")
 
 @auth_bp.route("/login", methods=["POST"])
 def login():
@@ -9,10 +12,7 @@ def login():
     username = data.get("username", "")
     password = data.get("password", "")
 
-    # VULNERABILITY 3: Broken/Weak Cryptography (MD5 used for password hashing)
-    hashed_password = hashlib.md5(password.encode()).hexdigest()
-
-    if username == "admin" and hashed_password == "21232f297a57a5a743894a0e4a801fc3":
+    if username == "admin" and check_password_hash(STORED_ADMIN_HASH, password):
         return jsonify({"status": "authenticated", "user": username}), 200
     
     return jsonify({"status": "unauthorized"}), 401

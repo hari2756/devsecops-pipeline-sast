@@ -10,7 +10,8 @@ def create_app():
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(users_bp, url_prefix="/api/users")
 
-    @app.route("/health")
+    # REMEDIATED: Explicitly restricted HTTP verb
+    @app.route("/health", methods=["GET"])
     def health_check():
         return {"status": "healthy"}, 200
 

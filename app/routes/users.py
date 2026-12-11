@@ -1,5 +1,6 @@
 import sqlite3
-from flask import Blueprint, request, jsonify, render_template_string
+from markupsafe import escape
+from flask import Blueprint, request, jsonify
 
 users_bp = Blueprint("users", __name__)
 
@@ -14,9 +15,8 @@ def get_user_profile():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # VULNERABILITY 4: Raw SQL Injection via string concatenation
-    query = "SELECT id, username, email FROM users WHERE id = '" + user_id + "'"
-    cursor.execute(query)
+    # REMEDIATED: Parameterized SQL query prevents SQL injection
+    cursor.execute("SELECT id, username, email FROM users WHERE id = ?", (user_id,))
     user = cursor.fetchone()
     conn.close()
 
@@ -28,6 +28,6 @@ def get_user_profile():
 def welcome_banner():
     name = request.args.get("name", "Guest")
     
-    # VULNERABILITY 5: Server-Side Template Injection / Reflected XSS
-    template = f"<h1>Welcome back to the portal, {name}!</h1>"
-    return render_template_string(template)
+    # REMEDIATED: Explicit HTML escaping via markupsafe.escape() prevents XSS
+    safe_name = escape(name)
+    return f"<h1>Welcome back to the portal, {safe_name}!</h1>", 200

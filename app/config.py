@@ -1,10 +1,10 @@
 import os
 
 class Config:
-    # VULNERABILITY 1: Hardcoded secret key & AWS credential
-    SECRET_KEY = "flask_prod_super_secret_key_99887766"
-    AWS_SECRET_ACCESS_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+    # REMEDIATED: Secrets loaded dynamically from environment variables
+    SECRET_KEY = os.getenv("FLASK_SECRET_KEY", os.urandom(24).hex())
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
     
-    # VULNERABILITY 2: Debug mode enabled in production config
-    DEBUG = True
+    # REMEDIATED: Debug mode disabled by default
+    DEBUG = False
     DATABASE_URI = os.getenv("DATABASE_URI", "sqlite:///enterprise_users.db")
